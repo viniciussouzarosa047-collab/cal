@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adicionar ao Calendário</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f3f2f5;--card:#fff;--ink:#141216;--mute:#6b6773;--rec:#e2312c;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0d10;--card:#1a191e;--ink:#f4f3f6;--mute:#9d99a6}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:24px}
+main{width:100%;max-width:420px;background:var(--card);border-radius:22px;padding:26px 22px}
+.rec{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--rec);margin-right:7px}
+small{color:var(--mute);font-weight:700;font-size:13px}
+h1{font-size:26px;line-height:1.15;margin:10px 0 6px}
+p{color:var(--mute);margin:0 0 18px}
+button{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--rec);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+ol{color:var(--mute);font-size:14px;padding-left:20px;margin:18px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <small><span class="rec"></span>VS Gestão</small>
+  <h1 id="t">Adicionar ao Calendário</h1>
+  <p id="q">Carregando o compromisso…</p>
+  <button id="b" type="button">Adicionar ao Calendário</button>
+  <ol>
+    <li>Toque no botão vermelho.</li>
+    <li>No evento que abrir, toque em <b>Adicionar</b> (ou "Adicionar Todos") e escolha o calendário.</li>
+    <li>Depois toque em <b>OK</b> no canto de cima para voltar ao app.</li>
+  </ol>
+</main>
+<script>
+{
+  let ics = '';
+  try {
+    const b64 = location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+    ics = new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+  } catch (e) { ics = ''; }
+  const q = document.getElementById('q'), t = document.getElementById('t'), b = document.getElementById('b');
+  const m = ics.match(/^SUMMARY:(.*)$/m);
+  if (!ics || !m) { q.textContent = 'Não encontrei o compromisso. Volte ao app e toque no botão de novo.'; b.disabled = true; b.style.opacity = .4; }
+  else {
+    t.textContent = m[1].replace(/\\([,;\\])/g, '$1');
+    q.textContent = 'O iPhone vai avisar às 08:00 do dia (ou 1 hora antes, se for antes das 8h).';
+  }
+  const abrir = () => { if (ics) location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics); };
+  b.addEventListener('click', abrir);
+}
+</script>
+</body>
+</html>
